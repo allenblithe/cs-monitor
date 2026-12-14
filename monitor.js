@@ -197,6 +197,15 @@ async function notify(title, lines) {
     await notify('CS饰品触发提醒', lines);
   }
 
+  // 手动测试：workflow_dispatch 勾选 test 后发送一条测试消息
+  if (['1', 'true'].includes(String(process.env.TEST_NOTIFY))) {
+    await notify('CS饰品监控测试', [
+      `时间: ${bj.slice(0, 16).replace('T', ' ')}`,
+      `饰品指数: ${idx}｜一代手套: ${gloveIdx}`,
+      '这是一条手动测试消息，说明云端 → 钉钉通道已打通。',
+    ]);
+  }
+
   // 每日 23:30（北京时间）摘要：无论是否触发都推送一次
   if (hhmm >= '23:30' && hhmm <= '23:59' && state.lastSummaryDate !== today) {
     const sum = [];
