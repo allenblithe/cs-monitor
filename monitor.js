@@ -78,6 +78,8 @@ const INDEX_TRIGGERS = [
   { key: 'idx_lt_650', test: (c) => c.idx < 650, op: (c) => `卖 100 个手套箱（按求购价）`, why: (c) => `指数 ${c.idx} < 650` },
   { key: 'idx_lt_646_76', test: (c) => c.idx < 646.76, op: (c) => `再卖剩余 76 个手套箱`, why: (c) => `指数 ${c.idx} < 646.76` },
   { key: 'idx_lt_643_85', test: (c) => c.idx < 643.85, op: (c) => `清仓（剩余全部卖出）`, why: (c) => `指数 ${c.idx} < 643.85` },
+  { key: 'idx_lt_630', test: (c) => c.idx < 630, op: () => `下跌延续：若仍有持仓全部清掉，不抄底`, why: (c) => `指数 ${c.idx} < 630` },
+  { key: 'idx_lt_611', test: (c) => c.idx < 611, op: () => `跌破 12 月前低（611 一带），新低确认：空仓等待，不抄底`, why: (c) => `指数 ${c.idx} < 611` },
   { key: 'idx_ge_655', test: (c) => c.idx >= 655, op: (c) => `卖 50 个手套箱 + 驾驶手套`, why: (c) => `指数 ${c.idx} ≥ 655` },
   { key: 'idx_ge_660', test: (c) => c.idx >= 660, op: (c) => `卖 60 个手套箱`, why: (c) => `指数 ${c.idx} ≥ 660` },
   { key: 'idx_ge_665', test: (c) => c.idx >= 665, op: (c) => `卖 45 个手套箱，留 21 个`, why: (c) => `指数 ${c.idx} ≥ 665` },
