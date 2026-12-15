@@ -1,4 +1,9 @@
 name: CS 饰品监控
+# 每 30 分钟巡检；workflow_dispatch 可手动测试
+
+concurrency:
+  group: cs-monitor
+  cancel-in-progress: false
 
 on:
   schedule:
