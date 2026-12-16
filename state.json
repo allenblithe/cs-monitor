@@ -6,9 +6,7 @@
     "glove_idx_lt_212048": true,
     "box_lt_50": true,
     "glove_lt_3100": true,
-    "he_lt_600": true,
-    "anom_item_驾驶手套": true,
-    "anom_item_合纵(FN)": true
+    "he_lt_600": true
   },
   "lastSummaryDate": null
 }
