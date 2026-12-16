@@ -1,12 +1,8 @@
 {
   "active": {
     "idx_lt_650": true,
-    "idx_lt_646_76": true,
-    "idx_lt_643_85": true,
-    "glove_idx_lt_212048": true,
     "box_lt_50": true,
-    "glove_lt_3100": true,
-    "he_lt_600": true
+    "glove_lt_3100": true
   },
   "lastSummaryDate": null
 }
