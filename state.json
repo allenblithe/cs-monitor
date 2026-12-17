@@ -2,7 +2,7 @@
   "active": {
     "idx_ge_655": true,
     "box_lt_50": true,
-    "anom_item_抽象派": true
+    "glove_lt_3100": true
   },
   "lastSummaryDate": null
 }
