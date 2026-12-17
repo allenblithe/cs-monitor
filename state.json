@@ -1,8 +1,10 @@
 {
   "active": {
-    "idx_lt_650": true,
+    "idx_ge_655": true,
     "box_lt_50": true,
-    "glove_lt_3100": true
+    "he_ge_650": true,
+    "anom_item_驾驶手套": true,
+    "anom_item_抽象派": true
   },
   "lastSummaryDate": null
 }
