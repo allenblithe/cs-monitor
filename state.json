@@ -1,6 +1,8 @@
 {
   "active": {
     "idx_ge_655": true,
+    "idx_ge_660": true,
+    "buy_watch_660": true,
     "box_lt_50": true,
     "glove_lt_3100": true
   },
