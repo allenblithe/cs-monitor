@@ -3,7 +3,9 @@
     "idx_ge_655": true,
     "idx_ge_660": true,
     "idx_ge_665": true,
-    "buy_watch_660": true
+    "buy_watch_660": true,
+    "buy_watch_680": true,
+    "anom_idx_up": true
   },
   "lastSummaryDate": null
 }
