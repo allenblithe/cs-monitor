@@ -4,7 +4,10 @@
     "idx_ge_660": true,
     "idx_ge_665": true,
     "buy_watch_660": true,
-    "buy_watch_680": true
+    "buy_watch_680": true,
+    "box_lt_50": true,
+    "glove_lt_3100": true,
+    "he_lt_600": true
   },
-  "lastSummaryDate": null
+  "lastSummaryDate": "2026-12-20"
 }
