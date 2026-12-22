@@ -6,8 +6,7 @@
     "buy_watch_660": true,
     "buy_watch_680": true,
     "buy_watch_700": true,
-    "box_ge_53": true,
-    "box_ge_54": true
+    "he_lt_600": true
   },
   "lastSummaryDate": "2026-12-20"
 }
