@@ -75,6 +75,10 @@ const ITEMS = [
 
 // 触发表：命中即给出操作
 const INDEX_TRIGGERS = [
+  { key: 'idx_lt_700', test: (c) => c.idx < 700, op: () => `跌破 700：反弹受阻，先减仓一半`, why: (c) => `指数 ${c.idx} < 700` },
+  { key: 'idx_lt_690', test: (c) => c.idx < 690, op: () => `跌破 690：修复失败预警，继续减仓`, why: (c) => `指数 ${c.idx} < 690` },
+  { key: 'idx_lt_680', test: (c) => c.idx < 680, op: () => `跌破 680：趋势转弱，清仓`, why: (c) => `指数 ${c.idx} < 680` },
+  { key: 'idx_lt_660', test: (c) => c.idx < 660, op: () => `跌破 660：重回弱势，清仓`, why: (c) => `指数 ${c.idx} < 660` },
   { key: 'idx_lt_650', test: (c) => c.idx < 650, op: (c) => `卖 100 个手套箱（按求购价）`, why: (c) => `指数 ${c.idx} < 650` },
   { key: 'idx_lt_646_76', test: (c) => c.idx < 646.76, op: (c) => `再卖剩余 76 个手套箱`, why: (c) => `指数 ${c.idx} < 646.76` },
   { key: 'idx_lt_643_85', test: (c) => c.idx < 643.85, op: (c) => `清仓（剩余全部卖出）`, why: (c) => `指数 ${c.idx} < 643.85` },
@@ -87,6 +91,8 @@ const INDEX_TRIGGERS = [
   { key: 'buy_watch_660', test: (c) => c.idx >= 660, op: () => `进入买入观察：连续 3 日站稳 660 后试仓 10%（约 2,100），只从候选池买`, why: (c) => `指数 ${c.idx} ≥ 660` },
   { key: 'buy_watch_680', test: (c) => c.idx >= 680, op: () => `可加仓 10%`, why: (c) => `指数 ${c.idx} ≥ 680` },
   { key: 'buy_watch_700', test: (c) => c.idx >= 700, op: () => `可加仓 10%`, why: (c) => `指数 ${c.idx} ≥ 700` },
+  { key: 'buy_watch_720', test: (c) => c.idx >= 720, op: () => `站上 720：强势延续，可加仓 10%（仅限空仓/轻仓）`, why: (c) => `指数 ${c.idx} ≥ 720` },
+  { key: 'buy_watch_750', test: (c) => c.idx >= 750, op: () => `站上 750：可再加 10%（仅限空仓/轻仓）`, why: (c) => `指数 ${c.idx} ≥ 750` },
 ];
 
 const ITEM_TRIGGERS = [
