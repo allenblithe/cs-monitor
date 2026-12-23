@@ -9,8 +9,7 @@
     "box_ge_53": true,
     "box_ge_54": true,
     "glove_ge_3350": true,
-    "anom_item_驾驶手套": true,
-    "anom_item_核子花园": true
+    "he_lt_600": true
   },
   "lastSummaryDate": "2026-12-20"
 }
