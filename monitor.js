@@ -106,8 +106,8 @@ const ITEM_TRIGGERS = [
   { key: 'box_ge_65', item: '手套武器箱', test: (p) => p >= 65, op: () => `止盈：卖剩余 14 个手套箱`, why: (p) => `手套箱 ${p} ≥ 65` },
   { key: 'box_lt_50', item: '手套武器箱', test: (p) => p < 50, op: () => `卖 100 个手套箱`, why: (p) => `手套箱 ${p} < 50` },
   { key: 'glove_ge_3350', item: '驾驶手套', test: (p) => p >= 3350, op: () => `卖出驾驶手套`, why: (p) => `驾驶手套 ${p} ≥ 3350` },
-  { key: 'glove_ge_3600', item: '驾驶手套', test: (p) => p >= 3600, op: () => `止盈：卖出驾驶手套`, why: (p) => `驾驶手套 ${p} ≥ 3600` },
   { key: 'glove_lt_3100', item: '驾驶手套', test: (p) => p < 3100, op: () => `止损卖出驾驶手套`, why: (p) => `驾驶手套 ${p} < 3100` },
+  { key: 'glove_box_60', item: '驾驶手套', test: (p, items) => items['手套武器箱'] && items['手套武器箱'].price != null && items['手套武器箱'].price >= 60, op: () => `手套箱到 60：同步卖出驾驶手套`, why: (p, items) => `手套箱 ${items['手套武器箱'].price} ≥ 60（与驾驶手套绑定）` },
   { key: 'he_ge_650', item: '合纵(战痕)', test: (p) => p >= 650, op: () => `卖出合纵(战痕)`, why: (p) => `合纵(战痕) ${p} ≥ 650` },
   { key: 'he_lt_600', item: '合纵(战痕)', test: (p) => p < 600, op: () => `止损卖出合纵(战痕)`, why: (p) => `合纵(战痕) ${p} < 600` },
   { key: 'fire_lt_700', item: 'AWP野火', test: (p) => p < 700, op: () => `止损卖出 AWP野火 2 把`, why: (p) => `AWP野火 ${p} < 700` },
@@ -183,7 +183,7 @@ async function notify(title, lines) {
   }
   for (const t of ITEM_TRIGGERS) {
     const it = items[t.item];
-    if (it && it.price != null && t.test(it.price)) fired.push({ key: t.key, op: '【操作】' + t.op(it.price), why: t.why(it.price) });
+    if (it && it.price != null && t.test(it.price, items)) fired.push({ key: t.key, op: '【操作】' + t.op(it.price, items), why: t.why(it.price, items) });
   }
   const anomalies = [];
   for (const t of ANOMALY_TRIGGERS) {
@@ -214,6 +214,7 @@ async function notify(title, lines) {
   snap.push(`饰品指数 ${idx} (${idxDay}%)｜一代手套 ${gloveIdx} (${gloveDay}%)`);
   if (items['手套武器箱']) snap.push(`手套箱 ${items['手套武器箱'].price}`);
   if (items['驾驶手套']) snap.push(`驾驶手套 ${items['驾驶手套'].price}`);
+  if (items['手套武器箱'] && items['驾驶手套'] && items['手套武器箱'].price) snap.push(`手套/箱比价 ${(items['驾驶手套'].price / items['手套武器箱'].price).toFixed(1)}×`);
   if (items['合纵(战痕)']) snap.push(`合纵(战痕) ${items['合纵(战痕)'].price}`);
 
   if (newly.length || anomNew.length) {
