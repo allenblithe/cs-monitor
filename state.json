@@ -9,7 +9,15 @@
     "buy_watch_720": true,
     "box_ge_53": true,
     "box_ge_54": true,
-    "glove_ge_3350": true
+    "box_ge_60": true,
+    "box_ge_62": true,
+    "glove_ge_3350": true,
+    "glove_box_60": true,
+    "he_ge_650": true,
+    "anom_item_手套武器箱": true,
+    "anom_item_驾驶手套": true,
+    "anom_item_合纵(战痕)": true,
+    "anom_item_合纵(FN)": true
   },
   "lastSummaryDate": "2026-12-20"
 }
