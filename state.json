@@ -17,11 +17,7 @@
     "glove_ge_3350": true,
     "glove_box_60": true,
     "he_ge_650": true,
-    "anom_idx_up": true,
-    "anom_glove_up": true,
-    "anom_item_手套武器箱": true,
-    "anom_item_合纵(战痕)": true,
-    "anom_item_树篱迷宫": true
+    "anom_idx_up": true
   },
   "lastSummaryDate": "2026-12-24"
 }
