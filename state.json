@@ -16,8 +16,7 @@
     "box_ge_65": true,
     "glove_ge_3350": true,
     "glove_box_60": true,
-    "he_ge_650": true,
-    "anom_idx_up": true
+    "he_ge_650": true
   },
   "lastSummaryDate": "2026-12-24"
 }
