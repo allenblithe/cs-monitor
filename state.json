@@ -1,21 +1,4 @@
 {
-  "active": {
-    "idx_ge_655": true,
-    "idx_ge_660": true,
-    "idx_ge_665": true,
-    "buy_watch_660": true,
-    "buy_watch_680": true,
-    "buy_watch_700": true,
-    "buy_watch_720": true,
-    "buy_watch_750": true,
-    "tp_idx_750": true,
-    "box_ge_53": true,
-    "box_ge_54": true,
-    "box_ge_60": true,
-    "box_ge_62": true,
-    "glove_ge_3350": true,
-    "glove_box_60": true,
-    "he_ge_650": true
-  },
+  "active": {},
   "lastSummaryDate": "2026-12-24"
 }
