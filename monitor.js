@@ -34,9 +34,10 @@ async function getCategory(id) {
   return { now: b.current_index, day: b.change_index_percent, high: b.max_index, low: b.min_index, prev: b.previous_day_index };
 }
 
-async function getItem(q) {
+async function getItem(q, match) {
   const s = await post('/v1/market/facade/wiki/skin_search', { name: q });
-  const it = s && s.data && s.data.list && s.data.list[0];
+  const list = (s && s.data && s.data.list) || [];
+  const it = match ? list.find((x) => match.test(x.name)) : list[0];
   if (!it) return null;
   const c = await post('/v1/market/facade/quote/detail_price_compare', { id: it.id });
   const d = c && c.data;
@@ -62,11 +63,8 @@ const CATS = [
 ];
 
 const ITEMS = [
-  { q: '手套武器箱', label: '手套武器箱' },
-  { q: '驾驶手套 护卫 久经沙场', label: '驾驶手套' },
-  { q: 'M4A4 合纵 战痕累累', label: '合纵(战痕)' },
-  { q: 'AWP 野火 崭新出厂', label: 'AWP野火' },
-  { q: '格洛克 18 型 核子花园 崭新出厂', label: '核子花园' },
+  { q: 'Tec-9 屠杀者 崭新出厂', label: '屠杀者' },
+  { q: 'G2 Esports 2024年上海 全息', match: /全息/, label: 'G2全息' },
   { q: 'AK-47 水栽竹 崭新出厂', label: '水栽竹(FN)' },
   { q: 'M4A4 合纵 崭新出厂', label: '合纵(FN)' },
   { q: '运动手套 树篱迷宫 久经沙场', label: '树篱迷宫' },
@@ -75,42 +73,20 @@ const ITEMS = [
 
 // 触发表：命中即给出操作
 const INDEX_TRIGGERS = [
-  { key: 'idx_lt_700', test: (c) => c.idx < 700, op: () => `跌破 700：反弹受阻，先减仓一半`, why: (c) => `指数 ${c.idx} < 700` },
-  { key: 'idx_lt_690', test: (c) => c.idx < 690, op: () => `跌破 690：修复失败预警，继续减仓`, why: (c) => `指数 ${c.idx} < 690` },
-  { key: 'idx_lt_680', test: (c) => c.idx < 680, op: () => `跌破 680：趋势转弱，清仓`, why: (c) => `指数 ${c.idx} < 680` },
-  { key: 'idx_lt_660', test: (c) => c.idx < 660, op: () => `跌破 660：重回弱势，清仓`, why: (c) => `指数 ${c.idx} < 660` },
-  { key: 'idx_lt_650', test: (c) => c.idx < 650, op: (c) => `卖 100 个手套箱（按求购价）`, why: (c) => `指数 ${c.idx} < 650` },
-  { key: 'idx_lt_646_76', test: (c) => c.idx < 646.76, op: (c) => `再卖剩余 76 个手套箱`, why: (c) => `指数 ${c.idx} < 646.76` },
-  { key: 'idx_lt_643_85', test: (c) => c.idx < 643.85, op: (c) => `清仓（剩余全部卖出）`, why: (c) => `指数 ${c.idx} < 643.85` },
-  { key: 'idx_lt_630', test: (c) => c.idx < 630, op: () => `下跌延续：若仍有持仓全部清掉，不抄底`, why: (c) => `指数 ${c.idx} < 630` },
-  { key: 'idx_lt_611', test: (c) => c.idx < 611, op: () => `跌破 12 月前低（611 一带），新低确认：空仓等待，不抄底`, why: (c) => `指数 ${c.idx} < 611` },
-  { key: 'idx_ge_655', test: (c) => c.idx >= 655, op: (c) => `卖 50 个手套箱 + 驾驶手套`, why: (c) => `指数 ${c.idx} ≥ 655` },
-  { key: 'idx_ge_660', test: (c) => c.idx >= 660, op: (c) => `卖 60 个手套箱`, why: (c) => `指数 ${c.idx} ≥ 660` },
-  { key: 'idx_ge_665', test: (c) => c.idx >= 665, op: (c) => `卖 45 个手套箱，留 21 个`, why: (c) => `指数 ${c.idx} ≥ 665` },
-  { key: 'glove_idx_lt_212048', test: (c) => c.gloveIdx != null && c.gloveIdx < 212048, op: () => `手套箱全部清掉`, why: (c) => `一代手套指数 ${c.gloveIdx} < 212,048` },
-  { key: 'buy_watch_660', test: (c) => c.idx >= 660, op: () => `进入买入观察：连续 3 日站稳 660 后试仓 10%（约 2,100），只从候选池买`, why: (c) => `指数 ${c.idx} ≥ 660` },
-  { key: 'buy_watch_680', test: (c) => c.idx >= 680, op: () => `可加仓 10%`, why: (c) => `指数 ${c.idx} ≥ 680` },
-  { key: 'buy_watch_700', test: (c) => c.idx >= 700, op: () => `可加仓 10%`, why: (c) => `指数 ${c.idx} ≥ 700` },
-  { key: 'buy_watch_720', test: (c) => c.idx >= 720, op: () => `站上 720：强势延续，可加仓 10%（仅限空仓/轻仓）`, why: (c) => `指数 ${c.idx} ≥ 720` },
-  { key: 'buy_watch_750', test: (c) => c.idx >= 750, op: () => `站上 750：轻仓可加 10%；已重仓则按止盈档卖 14 个箱`, why: (c) => `指数 ${c.idx} ≥ 750` },
-  { key: 'tp_idx_750', test: (c) => c.idx >= 750, op: () => `止盈：卖 14 个手套箱（1/3）`, why: (c) => `指数 ${c.idx} ≥ 750` },
-  { key: 'tp_idx_780', test: (c) => c.idx >= 780, op: () => `止盈：再卖 14 个手套箱`, why: (c) => `指数 ${c.idx} ≥ 780` },
-  { key: 'tp_idx_800', test: (c) => c.idx >= 800, op: () => `止盈：清掉剩余手套箱 + 弱势品（G2 等）`, why: (c) => `指数 ${c.idx} ≥ 800` },
+  { key: 'pull_730', test: (c) => c.idx <= 730, op: () => `回踩 730：进入接回观察区——等缩量 + 2-3 日不创新低 + 收回关键位，再分批`, why: (c) => `指数 ${c.idx} ≤ 730` },
+  { key: 'pull_720', test: (c) => c.idx <= 720, op: () => `回踩 720：可开始分批接回（从选品候选池，单品种 ≤ 总资产 20%）`, why: (c) => `指数 ${c.idx} ≤ 720` },
+  { key: 'pull_700', test: (c) => c.idx <= 700, op: () => `回踩 700：第二档接回位，确认企稳再加`, why: (c) => `指数 ${c.idx} ≤ 700` },
+  { key: 'pull_680', test: (c) => c.idx <= 680, op: () => `回踩 680：第三档接回位（仍需企稳确认）`, why: (c) => `指数 ${c.idx} ≤ 680` },
+  { key: 'idx_lt_660', test: (c) => c.idx < 660, op: () => `跌破 660：趋势破坏，不接，空仓等修复`, why: (c) => `指数 ${c.idx} < 660` },
+  { key: 'idx_lt_611', test: (c) => c.idx < 611, op: () => `跌破 611（12 月前低）：新低确认，不抄底`, why: (c) => `指数 ${c.idx} < 611` },
+  { key: 'idx_ge_780', test: (c) => c.idx >= 780, op: () => `站上 780：不回踩就不追；持仓（屠杀者/G2）按各自计划处理`, why: (c) => `指数 ${c.idx} ≥ 780` },
 ];
 
 const ITEM_TRIGGERS = [
-  { key: 'box_ge_53', item: '手套武器箱', test: (p) => p >= 53, op: () => `卖 50 个手套箱`, why: (p) => `手套箱 ${p} ≥ 53` },
-  { key: 'box_ge_54', item: '手套武器箱', test: (p) => p >= 54, op: () => `卖 60 个手套箱`, why: (p) => `手套箱 ${p} ≥ 54` },
-  { key: 'box_ge_60', item: '手套武器箱', test: (p) => p >= 60, op: () => `止盈：卖 14 个手套箱`, why: (p) => `手套箱 ${p} ≥ 60` },
-  { key: 'box_ge_62', item: '手套武器箱', test: (p) => p >= 62, op: () => `止盈：再卖 14 个手套箱`, why: (p) => `手套箱 ${p} ≥ 62` },
-  { key: 'box_ge_65', item: '手套武器箱', test: (p) => p >= 65, op: () => `止盈：卖剩余 14 个手套箱`, why: (p) => `手套箱 ${p} ≥ 65` },
-  { key: 'box_lt_50', item: '手套武器箱', test: (p) => p < 50, op: () => `卖 100 个手套箱`, why: (p) => `手套箱 ${p} < 50` },
-  { key: 'glove_ge_3350', item: '驾驶手套', test: (p) => p >= 3350, op: () => `卖出驾驶手套`, why: (p) => `驾驶手套 ${p} ≥ 3350` },
-  { key: 'glove_lt_3100', item: '驾驶手套', test: (p) => p < 3100, op: () => `止损卖出驾驶手套`, why: (p) => `驾驶手套 ${p} < 3100` },
-  { key: 'glove_box_60', item: '驾驶手套', test: (p, items) => items['手套武器箱'] && items['手套武器箱'].price != null && items['手套武器箱'].price >= 60, op: () => `手套箱到 60：同步卖出驾驶手套`, why: (p, items) => `手套箱 ${items['手套武器箱'].price} ≥ 60（与驾驶手套绑定）` },
-  { key: 'he_ge_650', item: '合纵(战痕)', test: (p) => p >= 650, op: () => `卖出合纵(战痕)`, why: (p) => `合纵(战痕) ${p} ≥ 650` },
-  { key: 'he_lt_600', item: '合纵(战痕)', test: (p) => p < 600, op: () => `止损卖出合纵(战痕)`, why: (p) => `合纵(战痕) ${p} < 600` },
-  { key: 'fire_lt_700', item: 'AWP野火', test: (p) => p < 700, op: () => `止损卖出 AWP野火 2 把`, why: (p) => `AWP野火 ${p} < 700` },
+  { key: 'shashou_ge_700', item: '屠杀者', test: (p) => p >= 700, op: () => `屠杀者到 700：可考虑卖出`, why: (p) => `屠杀者 ${p} ≥ 700` },
+  { key: 'shashou_lt_600', item: '屠杀者', test: (p) => p < 600, op: () => `屠杀者跌破 600：重新评估是否止损`, why: (p) => `屠杀者 ${p} < 600` },
+  { key: 'g2_ge_47', item: 'G2全息', test: (p) => p >= 47, op: () => `G2 到 47-50 卖出区：卖出 32 张`, why: (p) => `G2全息 ${p} ≥ 47` },
+  { key: 'g2_lt_40', item: 'G2全息', test: (p) => p < 40, op: () => `G2 跌破 40：止损 32 张`, why: (p) => `G2全息 ${p} < 40` },
 ];
 
 // 异动监测（不直接对应操作，提示检查）
@@ -172,7 +148,7 @@ async function notify(title, lines) {
 
   const items = {};
   for (const it of ITEMS) {
-    items[it.label] = await getItem(it.q);
+    items[it.label] = await getItem(it.q, it.match);
     await sleep(250);
   }
 
@@ -212,10 +188,9 @@ async function notify(title, lines) {
 
   const snap = [];
   snap.push(`饰品指数 ${idx} (${idxDay}%)｜一代手套 ${gloveIdx} (${gloveDay}%)`);
-  if (items['手套武器箱']) snap.push(`手套箱 ${items['手套武器箱'].price}`);
-  if (items['驾驶手套']) snap.push(`驾驶手套 ${items['驾驶手套'].price}`);
-  if (items['手套武器箱'] && items['驾驶手套'] && items['手套武器箱'].price) snap.push(`手套/箱比价 ${(items['驾驶手套'].price / items['手套武器箱'].price).toFixed(1)}×`);
-  if (items['合纵(战痕)']) snap.push(`合纵(战痕) ${items['合纵(战痕)'].price}`);
+  for (const label of ['屠杀者', 'G2全息', '水栽竹(FN)', '合纵(FN)', '树篱迷宫', '抽象派']) {
+    if (items[label] && items[label].price != null) snap.push(`${label} ${items[label].price}`);
+  }
 
   if (newly.length || anomNew.length) {
     const lines = [];
@@ -232,7 +207,7 @@ async function notify(title, lines) {
     }
     lines.push('— 市场 —');
     lines.push(...snap);
-    lines.push(`总仓位目标：下跌趋势 20-30%；只买龙头+低磨损+在售≥500，止损 -15% 减半 / -25% 清仓。`);
+    lines.push(`规则：单品种 ≤ 总资产 20%；在售≥300；枪皮崭新 / 手套略磨久经；回踩企稳再接；不追高、不摊平。`);
     await notify('CS饰品触发·操作清单', lines);
   }
 
@@ -257,7 +232,7 @@ async function notify(title, lines) {
     if (anomalies.length) {
       sum.push('【异动】' + anomalies.map((a) => a.note).join('；'));
     }
-    sum.push('明天继续盯：指数 650 / 655 / 660，一代手套 212,048，手套箱 50 / 53 / 54。');
+    sum.push('明天继续盯：回踩接回 730 / 720 / 700 / 680（跌破 660 不接）；持仓：屠杀者 ×1、G2 ×32（约 9% 仓位）。');
     await notify('CS饰品每日操作清单', sum);
     state.lastSummaryDate = today;
   }
