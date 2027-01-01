@@ -1,8 +1,6 @@
 {
   "active": {
-    "pull_750": true,
-    "shashou_ge_700": true,
-    "g2_lt_40": true
+    "pull_750": true
   },
   "lastSummaryDate": "2026-12-24"
 }
