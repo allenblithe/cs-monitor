@@ -1,6 +1,8 @@
 {
   "active": {
-    "pull_750": true
+    "pull_750": true,
+    "pull_730": true,
+    "g2_lt_40": true
   },
   "lastSummaryDate": "2026-12-24"
 }
