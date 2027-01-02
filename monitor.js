@@ -184,7 +184,7 @@ async function notify(title, lines) {
 
   let state = { active: {}, lastSummaryDate: null };
   if (fs.existsSync(STATE_FILE)) {
-    try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'))); } catch (e) { }
+    try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, 'utf8').replace(/^\uFEFF/, ''))); } catch (e) { }
   }
   const activeNow = {};
   fired.forEach((f) => (activeNow[f.key] = true));
