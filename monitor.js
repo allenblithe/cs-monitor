@@ -176,6 +176,12 @@ async function notify(title, lines) {
     }
   }
 
+  // 数据抓取失败（限流/接口异常）时不要清空 state，否则恢复后会把旧触发当成"新"重复推送
+  if (idx == null || ITEMS.some((it) => !items[it.label] || items[it.label].price == null)) {
+    console.log(`data incomplete (idx=${idx}) — skip state update`);
+    return;
+  }
+
   let state = { active: {}, lastSummaryDate: null };
   if (fs.existsSync(STATE_FILE)) {
     try { state = Object.assign(state, JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'))); } catch (e) { }
@@ -204,6 +210,18 @@ async function notify(title, lines) {
       newly.forEach((f, i) => lines.push(`${i + 1}. 触发：${f.why}`));
       newly.forEach((f) => lines.push(f.op));
       lines.push('执行：按求购价挂单，触发当天收盘前执行；未列入不操作。');
+    }
+    if (newly.some((f) => /^reclaim_/.test(f.key))) {
+      lines.push('【优先加仓（第一优先）】');
+      try {
+        const picks = JSON.parse(fs.readFileSync('../data/scan_picks.json', 'utf8'));
+        picks.slice(0, 2).forEach((p, i) => {
+          lines.push(`${i + 1}. ${p.name} — 买~${p.buy} 止损~${p.stop} 卖~${p.target}（盈亏比 ${p.rr ? p.rr.toFixed(1) : '-'}，板块30日 ${p.sectorD30 == null ? '-' : p.sectorD30.toFixed(0) + '%'}，在售变化 ${p.sellChg == null ? '-' : p.sellChg.toFixed(1) + '%'}）`);
+        });
+        lines.push('执行：只买首选 1 只（最多 2）；单品种 ≤ 总资产 20%；分两批、跌止损即退。以最近一次选品扫描为准。');
+      } catch (e) {
+        lines.push('（读取选品扫描失败：先运行 scan_candidates.js 生成 data/scan_picks.json）');
+      }
     }
     if (anomNew.length) {
       lines.push('【异动提示】');
